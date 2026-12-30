@@ -1,0 +1,27 @@
+name: Gerar APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Preparar projeto (extrai o zip, se houver)
+        run: |
+          mkdir /tmp/proj
+          zip=$(ls *.zip 2>/dev/null | head -n 1)
+          if [ -n "$zip" ]; then unzip -q "$zip" -d /tmp/proj; else cp -r app *.gradle gradle.properties /tmp/proj/; fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.7'
+      - name: Compilar
+        run: gradle -p /tmp/proj assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SuaVida2D-apk
+          path: /tmp/proj/app/build/outputs/apk/debug/app-debug.apk
