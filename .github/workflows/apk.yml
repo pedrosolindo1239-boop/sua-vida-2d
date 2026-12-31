@@ -7,11 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Preparar projeto (extrai o zip, se houver)
+        with:
+          fetch-depth: 0
+      - name: Extrair o zip mais novo
         run: |
           mkdir /tmp/proj
-          zip=$(ls *.zip 2>/dev/null | head -n 1)
-          if [ -n "$zip" ]; then unzip -q "$zip" -d /tmp/proj; else cp -r app *.gradle gradle.properties /tmp/proj/; fi
+          zip=$(for f in *.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -rn | head -n 1 | cut -d' ' -f2-)
+          echo "Usando: $zip"
+          unzip -q "$zip" -d /tmp/proj
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
